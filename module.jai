@@ -36,12 +36,12 @@ Log_Record :: struct {
 
 log_records: [..] Log_Record;
 
-push_recording_logger :: () #expand {
+push_recording_logger :: (cs := #scope_caller) #expand {
     remember_allocators(*log_records);
     array_reset_keeping_memory(*log_records);
     old_logger := context.logger;
     context.logger = test_recording_logger;
-    `defer context.logger = old_logger;
+    defer,scope(cs) context.logger = old_logger;
 }
 
 test_recording_logger :: (message: string, data: *void, info: Log_Info) {
